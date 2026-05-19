@@ -1,0 +1,73 @@
+================================================================================
+  Mini-projet Gestion hôtelière — Oracle PL/SQL
+  Dossier : hotel_gestion_plsql
+================================================================================
+
+PRÉREQUIS
+---------
+  • Oracle Database 12c ou plus (IDENTITY sur audit_reservations).
+  • Un utilisateur schéma avec droits CREATE TABLE / TRIGGER / PROCEDURE.
+
+--------------------------------------------------------------------------------
+OPTION A — SQL Developer (le plus simple)
+--------------------------------------------------------------------------------
+  1) Ouvrir Oracle SQL Developer et te connecter (nouvelle connexion : user, mot
+     de passe, hôte, SID ou service name).
+
+  2) Ouvrir les scripts : menu Fichier > Ouvrir (ou glisser-déposer), puis
+     choisir les fichiers .sql dans ce dossier dans l’ordre ci-dessous.
+
+  3) Ordre d’exécution (bouton « Exécuter le script » F5 ou icône feuille) :
+        00_drop_all.sql      (optionnel : seulement pour tout réinstaller)
+        01_ddl_tables.sql
+        02_pkg_hotel_spec.sql
+        03_pkg_hotel_body.sql
+        04_triggers.sql
+        05_data_test.sql
+        06_tests.sql
+        07_bloc_collections.sql   (démo BULK COLLECT / FORALL — voir fichier)
+
+  Avant les blocs PL/SQL avec DBMS_OUTPUT, exécuter une fois :
+        SET SERVEROUTPUT ON SIZE UNLIMITED;
+
+  En cas d’erreur de compilation :
+        SHOW ERRORS;
+        ou : SELECT * FROM USER_ERRORS WHERE NAME = 'PKG_HOTEL';
+
+--------------------------------------------------------------------------------
+OPTION B — SQL*Plus (ligne de commande)
+--------------------------------------------------------------------------------
+  1) Ouvrir une invite (cmd ou PowerShell).
+
+  2) Aller dans le dossier du projet :
+        cd c:\Users\wael\Desktop\tpppp\hotel_gestion_plsql
+
+  3) Lancer SQL*Plus puis l’installation :
+        sqlplus utilisateur/motdepasse@ta_connexion
+        SQL> @00_install.sql
+
+     (00_install.sql appelle le DROP puis crée tables, package, triggers,
+      données de test. Ensuite lancer @06_tests.sql manuellement si besoin.)
+
+--------------------------------------------------------------------------------
+OPTION C — « Ouvrir le dossier » dans l’IDE
+--------------------------------------------------------------------------------
+  Dans Cursor / VS Code : Fichier > Ouvrir le dossier… et choisir
+  hotel_gestion_plsql. Tu édites les .sql ici ; pour les exécuter il faut
+  quand même SQL Developer ou SQL*Plus connecté à ta base Oracle.
+
+--------------------------------------------------------------------------------
+REMARQUES
+--------------------------------------------------------------------------------
+  • trg_avant_reservation est un COMPOUND TRIGGER pour pouvoir compter les
+    réservations EN_COURS sans erreur « table mutante » (ORA-04091).
+
+  • 07_bloc_collections.sql : à lancer sur des réservations déjà en retard
+    (EN_COURS + date_depart_prevue passée). Si tu l’exécutes après 06_tests,
+    maj_statuts_retard a peut-être déjà tout passé en EN_RETARD : le bloc
+    affichera alors qu’il n’y a rien à traiter.
+
+  • Oracle 11g seulement : IDENTITY n’existe pas ; il faudrait adapter la
+    table audit_reservations (demander à l’enseignante ou utiliser 12c+).
+
+================================================================================
